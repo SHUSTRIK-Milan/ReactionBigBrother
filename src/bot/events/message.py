@@ -1,4 +1,6 @@
 from typing import Any, Awaitable, Callable, Dict
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from aiogram.types import (
     Update,
     Message,
@@ -107,7 +109,7 @@ async def delete_users_command(message: Message, owner: Models.Owners):
 
 
 @dp.message()
-async def service_message(message: Message, owner: Models.Owners):
+async def service_message(message: Message, owner: Models.Owners, session: AsyncSession):
     chat_shared: ChatShared | None = message.chat_shared
     users_shared: UsersShared | None = message.users_shared
 
