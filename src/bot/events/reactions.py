@@ -41,7 +41,7 @@ async def alarmOfReaction(message: MessageReactionCountUpdated):
             if message.chat.username:
                 message_url = f"https://t.me/{message.chat.username}/{message.message_id}"
             else:
-                message_url = f"https://t.me/c/{message.chat.id}/{message.message_id}"
+                message_url = f"https://t.me/c/{str(message.chat.id)[4:]}/{message.message_id}"
 
             await bot.send_message(
                 chat_id=owner.id,  # type: ignore
