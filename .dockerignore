@@ -2,7 +2,9 @@
 .venv
 .env
 .env.example
+README.md
 .git
+**/assets/
 **/__pycache__/
 *.pyc
 *.db
