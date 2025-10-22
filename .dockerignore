@@ -1,0 +1,10 @@
+.gitignore
+.venv
+.env
+.env.example
+.git
+**/__pycache__/
+*.pyc
+*.db
+**/tests/
+test.py
