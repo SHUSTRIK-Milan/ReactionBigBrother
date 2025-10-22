@@ -38,10 +38,15 @@ async def alarmOfReaction(message: MessageReactionCountUpdated):
                 users.append(f"@{user.username}")
             users_str = "\n".join(users)
 
+            if message.chat.username:
+                message_url = f"https://t.me/{message.chat.username}/{message.message_id}"
+            else:
+                message_url = f"https://t.me/c/{message.chat.id}/{message.message_id}"
+
             await bot.send_message(
                 chat_id=owner.id,  # type: ignore
                 text=f"""
-New reaction on <a href="https://t.me/{message.chat.username}/{message.message_id}">message</a>
+New reaction on <a href="{message_url}">message</a>
 
 {reactions_str}
 
