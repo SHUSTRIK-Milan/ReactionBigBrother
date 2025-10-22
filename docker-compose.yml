@@ -1,0 +1,14 @@
+services:
+  bot:
+    build: .
+    container_name: reaction_bigfather_bot
+    env_file:
+      - .env
+    ports:
+      - "${PORT}:${PORT}"
+    command: uvicorn src.main:app --host 0.0.0.0 --port ${PORT}
+    volumes:
+      - bot_data:/usr/src/app/database
+
+volumes:
+  bot_data:
