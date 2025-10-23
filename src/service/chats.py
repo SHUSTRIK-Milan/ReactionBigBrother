@@ -24,7 +24,7 @@ async def read_chat(owner: Owners, chat_id: int, session: AsyncSession) -> Optio
     if not exist_chat:
         return None
 
-    chat = await RepoChats.read_chat(exist_chat.id)  # type: ignore
+    chat = await RepoChats.read_chat(exist_chat.id, session)  # type: ignore
     return chat
 
 

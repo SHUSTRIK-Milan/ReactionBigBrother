@@ -1,3 +1,4 @@
+from sqlalchemy.ext.asyncio import AsyncSession
 from src.config import TOKEN
 from src.bot.main import bot, dp
 from typing import Any, Awaitable, Callable, Dict
@@ -17,16 +18,16 @@ async def transaction_middleware(
 
 
 @dp.message_reaction_count()
-async def alarmOfReaction(message: MessageReactionCountUpdated):
+async def alarmOfReaction(message: MessageReactionCountUpdated, session: AsyncSession):
     chat = None
     owner = None
-    chats = await Service.read_chats(message.chat.id)
+    chats = await Service.read_chats(message.chat.id, session)
     
     if not chats:
         return
 
     for chat in chats:
-        owner = await Service.check_register(chat.owner_id)
+        owner = await Service.check_register(chat.owner_id, session)
         if owner:
             reactions = []
             for reaction in message.reactions:

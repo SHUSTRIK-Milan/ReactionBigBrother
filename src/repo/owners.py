@@ -8,7 +8,7 @@ from sqlalchemy.orm import selectinload
 
 async def create_owner(owner: Owners, session: AsyncSession):
     session.add(owner)
-    await session.commit()
+    await session.flush()
     await session.refresh(owner, attribute_names=["chats"])
     return owner
 
@@ -31,10 +31,10 @@ async def update_owner(owner: Owners, owner_update: OwnersUpdate, session: Async
         owner.chats = owner_update.chats
 
     session.add(owner)
-    await session.commit()
+    await session.flush()
     return owner
 
 
 async def delete_owner(owner: Owners, session: AsyncSession):
     await session.delete(owner)
-    await session.commit()
+    await session.flush()

@@ -8,12 +8,20 @@ from sqlalchemy.orm import selectinload, joinedload
 
 async def create_chat(chat: Chats, session: AsyncSession):
     session.add(chat)
-    await session.commit()
+    await session.flush()
+    await session.refresh(chat, attribute_names=["users", "owner"])
     return chat
 
 
 async def read_chat(chat_id: int, session: AsyncSession):
-    chat = session.get(Chats, chat_id)
+    query = (
+        select(Chats)
+        .options(selectinload(Chats.users))  # type: ignore
+        .options(joinedload(Chats.owner))  # type: ignore
+        .where(Chats.id == chat_id)
+    )
+    res = await session.execute(query)
+    chat = res.scalars().first()
     return chat
     
 
@@ -35,10 +43,10 @@ async def update_chat(chat: Chats, chat_update: ChatsUpdate, session: AsyncSessi
     if chat_update.users != None:
         chat.users = chat_update.users
 
-    await session.commit()
+    await session.flush()
     return chat
 
 
 async def delete_chat(chat: Chats, session: AsyncSession):
     await session.delete(chat)
-    await session.commit()
+    await session.flush()

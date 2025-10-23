@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import src.repo.owners as RepoOwners
 
 
-async def check_exist(owner_id: int, session):
+async def check_exist(owner_id: int, session: AsyncSession):
     return await RepoOwners.read_owner(owner_id, session)
 
 

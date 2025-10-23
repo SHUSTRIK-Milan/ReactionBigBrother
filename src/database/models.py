@@ -20,7 +20,7 @@ class ChatsBase(SQLModel):
 class Chats(ChatsBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
 
-    users: list["Users"] = Relationship(back_populates="chats", link_model=ChatsUsersLink)
+    users: Optional[list["Users"]] = Relationship(back_populates="chats", link_model=ChatsUsersLink)
 
     owner_id: int = Field(default=None, foreign_key="owners.id")
     owner: Optional["Owners"] = Relationship(back_populates="chats")
@@ -39,7 +39,7 @@ class UsersBase(SQLModel):
 class Users(UsersBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
 
-    chats: list["Chats"] = Relationship(back_populates="users", link_model=ChatsUsersLink)
+    chats: Optional[list["Chats"]] = Relationship(back_populates="users", link_model=ChatsUsersLink)
 
 
 class UsersUpdate(SQLModel):
@@ -54,7 +54,7 @@ class OwnersBase(SQLModel):
 class Owners(OwnersBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
 
-    chats: list[Chats] = Relationship(back_populates="owner")
+    chats: Optional[list[Chats]] = Relationship(back_populates="owner")
 
 
 class OwnersUpdate(SQLModel):

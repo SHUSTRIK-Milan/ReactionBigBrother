@@ -25,7 +25,7 @@ async def transaction_middleware(
     event: Message,
     data: Dict[str, Any],
 ) -> Any:
-    owner = await Service.check_register(event.chat.id)
+    owner = await Service.check_register(event.chat.id, data["session"])
     data["owner"] = owner
     return await handler(event, data)
 
@@ -124,27 +124,21 @@ async def service_message(message: Message, owner: Models.Owners, session: Async
                     chat_id=chat_shared.chat_id,
                     title=chat_shared.title,  # type: ignore
                     owner_id=owner.id,  # type: ignore
-                ),
+                ), session
             )
 
-            await Service.update_chat(
-                owner, chat.chat_id, Models.ChatsUpdate(owner_id=owner.id)
-            )
-            await Service.update_owner(
-                owner.id, Models.OwnersUpdate(select_chat_id=chat.chat_id)  # type: ignore
-            )
+            chat.owner_id = owner.id
+            owner.select_chat_id = chat.chat_id
 
             await bot.send_message(
                 chat_id=message.chat.id,
                 text="Watching is start.\nYou can watch for target people with command /users",
             )
         if chat_shared.request_id == 2:
-            chat = await Service.read_chat(owner, chat_shared.chat_id)
+            chat = await Service.read_chat(owner, chat_shared.chat_id, session)
 
-            await Service.delete_chat(owner, chat.chat_id)
-            await Service.update_owner(
-                owner.id, Models.OwnersUpdate(select_chat_id=None)  # type: ignore
-            )
+            await Service.delete_chat(owner, chat.chat_id, session)
+            owner.select_chat_id = None
 
             await bot.send_message(
                 chat_id=message.chat.id,
@@ -154,7 +148,8 @@ async def service_message(message: Message, owner: Models.Owners, session: Async
     if users_shared:
         if users_shared.request_id == 1:
             for shared_user in users_shared.users:
-                chat = await Service.read_chat(owner, owner.select_chat_id)
+                chat = await Service.read_chat(owner, owner.select_chat_id, session)
+
                 if not chat:
                     return
 
@@ -174,14 +169,10 @@ async def service_message(message: Message, owner: Models.Owners, session: Async
                     Models.UsersBase(
                         id=shared_user.user_id,
                         username=shared_user.username,
-                    )
+                    ), session
                 )
 
-                users = chat.users + [user]
-
-                await Service.update_chat(
-                    owner, chat.chat_id, Models.ChatsUpdate(users=users)
-                )
+                chat.users.append(user)
 
             await bot.send_message(
                 chat_id=message.chat.id,
@@ -189,7 +180,7 @@ async def service_message(message: Message, owner: Models.Owners, session: Async
             )
         if users_shared.request_id == 2:
             for shared_user in users_shared.users:
-                chat = await Service.read_chat(owner, owner.select_chat_id)
+                chat = await Service.read_chat(owner, owner.select_chat_id, session)
                 if not chat:
                     return
 
@@ -205,13 +196,8 @@ async def service_message(message: Message, owner: Models.Owners, session: Async
                     )
                     continue
 
-                user = await Service.read_user(shared_user.user_id)
-                users = chat.users
-                users.remove(user)
-
-                await Service.update_chat(
-                    owner, chat.chat_id, Models.ChatsUpdate(users=users)
-                )
+                user = await Service.read_user(shared_user.user_id, session)
+                chat.users.remove(user)
 
             await bot.send_message(
                 chat_id=message.chat.id,
